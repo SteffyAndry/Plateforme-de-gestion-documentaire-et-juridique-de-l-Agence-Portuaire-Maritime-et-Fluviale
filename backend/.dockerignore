@@ -1,0 +1,35 @@
+# Environnements Python
+.venv/
+venv/
+**/.venv/
+**/__pycache__/
+*.py[cod]
+
+# Fichiers d'environnement et secrets
+.env
+.env.*
+!.env.example
+
+# Sauvegardes locales
+*.bak
+*.bak_*
+*.bak-*
+
+# Journaux
+logs/
+*.log
+
+# Stockage documentaire
+stockage/
+
+# Fichiers temporaires
+.pytest_cache/
+.mypy_cache/
+.coverage
+*.tmp
+*.swp
+
+# Développement
+.vscode/
+.idea/
+.git/

@@ -1,0 +1,56 @@
+﻿=== Test de restauration JDoc APMF - 20261020_140535 ===
+Base source : jdoc_charge | base de restauration : jdoc_charge_restauration | fichiers : C:\dev\jdoc-apmf\charge\stockage_mesure | dossier : C:\dev\jdoc-apmf\sauvegardes\20261020_140535
+
+--- 1. Mesures de la base source ---
+Taille de la base source : 163 MB
+
+--- 2. Sauvegarde ---
+Dump : 18,24 Mo en 3,8 s
+Roles (globals) : ecrits
+Fichiers originaux et .env copies (le dossier contient des secrets : ne jamais le partager).
+
+--- 3. Restauration dans jdoc_charge_restauration ---
+pg_restore : code 0, 0 ligne(s) d'erreur dans pg_restore.log, duree 6,0 s
+Elements hors dump de base, retablis apres restauration (reglages de base de donnees) :
+   default_text_search_config, REVOKE PUBLIC, GRANT CONNECT jdoc_app
+
+--- 4. Comparaison des bases ---
+OK     lignes accounts_utilisateur : 311
+OK     empreinte des id accounts_utilisateur : f339e40a473a0ef2bee95a2e04163593
+OK     lignes ged_document : 20225
+OK     empreinte des id ged_document : ffe954bc2d042223c2dc7b61d2740682
+OK     lignes ged_version : 24822
+OK     empreinte des id ged_version : 9d5db36e24063890c4c3a92f7483aed5
+OK     lignes juridique_textejuridique : 6138
+OK     empreinte des id juridique_textejuridique : 5cc9601ed680e9f2cbb738edabe3ce19
+OK     lignes publication_publication : 4626
+OK     empreinte des id publication_publication : a5437f4c9f59c0ee9e3203a53b3e7fd8
+OK     lignes workflow_workflowtransition : 23
+OK     empreinte des id workflow_workflowtransition : da992eb1bed57f94ca9e1891364dc4fe
+OK     lignes audit_auditlog : 7891
+OK     empreinte des id audit_auditlog : 74fdca252cbaf3cf10076d0f59e56c79
+OK     audit : problemes de chaine : 0
+OK     declencheurs applicatifs : 11
+OK     jdoc_app peut ecrire ged_document : t
+OK     jdoc_app peut se connecter : t
+OK     recherche : configuration par defaut : public.fr_unaccent
+OK     recherche : documents correspondant a redevance : 995
+OK     recherche : contenus correspondant a redevance : 24732
+
+--- 4b. Reconstruction des index de la base restauree ---
+REINDEX SCHEMA public : 2,7 s
+OK     apres reindexation, recherche : configuration par defaut : public.fr_unaccent
+OK     apres reindexation, recherche : documents correspondant a redevance : 995
+OK     apres reindexation, recherche : contenus correspondant a redevance : 24732
+
+--- 5. Comparaison des fichiers (SHA-256) ---
+OK     208 fichier(s) identiques (chemins et empreintes)
+
+--- 6. Application sur la base restauree ---
+   System check identified no issues (0 silenced).
+Migrations non appliquees : 0
+Documents lisibles par le compte applicatif : 20225
+
+=== RESULTAT : RESTAURATION CONFORME (0 ecart) ===
+Rapport : C:\dev\jdoc-apmf\sauvegardes\20261020_140535\rapport.txt
+Pour supprimer la base de test : psql -U jdoc_owner -d jdoc_charge -c "DROP DATABASE jdoc_charge_restauration"

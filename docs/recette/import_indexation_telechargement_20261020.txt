@@ -1,0 +1,18 @@
+Base : jdoc_charge ; stockage : C:\dev\jdoc-apmf\charge\stockage_mesure
+
+=== 1. Import massif : 200 PDF (un utilisateur, depot par depot) ===
+  Deposes : 200 ; echecs : 0 ; duree : 4.5 s ; debit : 44.4 doc/s
+  Par depot : mediane 20 ms ; p95 37 ms ; max 135 ms
+
+=== 2. Indexation (traitement asynchrone de la file d'attente) ===
+  Taches traitees : 200 en 3.3 s ; documents avec texte indexe : 200/200
+  Debit : 61.3 tache/s (16 ms par tache)
+
+=== 3. Telechargement public (fichiers publies, integrite SHA-256 verifiee) ===
+  Fichier     HTTP  Duree med. (s)   Max (s)  Debit (Mo/s)  Integrite
+  petit PDF    200           0.008     0.260           0.1         OK
+  1 Mo         200           0.016     0.017          62.8         OK
+  10 Mo        200           0.059     0.060         169.5         OK
+  50 Mo        200           0.284     0.290         176.4         OK
+
+Stockage de mesure : 62 Mo (dossier C:\dev\jdoc-apmf\charge\stockage_mesure)

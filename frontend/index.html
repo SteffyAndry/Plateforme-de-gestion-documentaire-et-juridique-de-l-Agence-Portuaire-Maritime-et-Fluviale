@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/logo-apmf.png" />
+    <title>JDoc APMF</title>
+    <script>
+      // Applique le mode sombre/clair avant l'affichage pour éviter un flash blanc.
+      try {
+        var choix = window.localStorage.getItem("jdoc-theme");
+        if (choix !== "clair" && choix !== "sombre") {
+          choix = window.matchMedia("(prefers-color-scheme: dark)").matches ? "sombre" : "clair";
+        }
+        document.documentElement.dataset.theme = choix === "sombre" ? "dark" : "light";
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

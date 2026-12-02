@@ -1,0 +1,87 @@
+# =========================
+# Python / Django
+# =========================
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# =========================
+# Fichiers d'environnement et secrets
+# =========================
+.env
+.env.*
+!.env.example
+!**/.env.example
+!.env.docker.example
+
+# =========================
+# IDE
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# Frontend / Node
+# =========================
+node_modules/
+dist/
+build/
+coverage/
+
+# =========================
+# Fichiers temporaires et sauvegardes
+# =========================
+*.bak*
+*.tmp
+*.swp
+*.attente
+*.log
+
+# =========================
+# OCR / Tesseract
+# =========================
+*.traineddata
+
+# =========================
+# Données locales et sauvegardes
+# =========================
+stockage/
+sauvegardes/
+**/sauvegardes/
+_backups/
+**/_backups/
+logs/
+charge/
+*.dump
+*.dump.*
+*.backup
+*.sqlite3
+db.sqlite3
+
+# =========================
+# Contexte et diagnostics locaux
+# =========================
+contexte_etape14.txt
+lot_*.txt
+releve_*.txt
+**/_diagnostic*.py
+**/_verifier*.py
+**/diagnostic_*.txt
+/diagnostic_*.txt
+**/patch_*.py
+**/patch_*.ps1
+**/fix_bom.py
+**/inspect_conservation*.py
+
+# =========================
+# Scripts et essais ponctuels non destinés à la publication
+# =========================
+/activer_api_ged_dossiers.ps1
+/backend/apps/ia/essai_agent.py
+/backend/apps/ia/essai_export.py

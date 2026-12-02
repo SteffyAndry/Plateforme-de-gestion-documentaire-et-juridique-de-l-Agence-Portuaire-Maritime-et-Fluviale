@@ -1,0 +1,35 @@
+=== 0. Disponibilite de l'OCR ===
+  Executable : C:/Program Files/Tesseract-OCR/tesseract.exe -> present
+  Donnees fra : C:\dev\jdoc-apmf\outils\tessdata\fra.traineddata -> presentes
+  ocr.disponible() : True
+
+=== 1. Depot de PDF numerises (images seules) ===
+  scan A         1 page(s), 388 Ko
+  scan B         1 page(s), 388 Ko
+  scan C         1 page(s), 388 Ko
+  scan 5 pages   5 page(s), 1941 Ko
+
+=== 2. Traitement (extraction native -> OCR -> indexation) ===
+  tour 1 : indexation 8 tache(s) en 4.0 s ; OCR 4 tache(s) en 11.3 s
+  tour 2 : indexation 0 tache(s) en 0.0 s ; OCR 0 tache(s) en 0.0 s
+  OCR : 4 tache(s), 11.3 s au total, soit 1.4 s par page
+
+=== 3. Texte obtenu ===
+  scan A         champs texte {'texte_natif': 0, 'texte_ocr': 1866} ; mots retrouves : ['redevance', 'hydrographique']
+  scan B         champs texte {'texte_natif': 0, 'texte_ocr': 1866} ; mots retrouves : ['redevance', 'hydrographique']
+  scan C         champs texte {'texte_natif': 0, 'texte_ocr': 1866} ; mots retrouves : ['redevance', 'hydrographique']
+  scan 5 pages   champs texte {'texte_natif': 4, 'texte_ocr': 9338} ; mots retrouves : ['redevance', 'hydrographique']
+  Documents dont le texte contient tous les mots attendus : 4/4
+
+=== 4. Recherche interne sur un mot present seulement dans le texte OCR ===
+  HTTP 200 ; resultats : 4 ; dont documents OCR : 4/4
+
+=== 5. Etat brut des taches de traitement (diagnostic) ===
+  {'id': 233, 'version_id': 24822, 'type': 'OCR', 'statut': 'OK', 'tentatives': 1, 'erreur': '', 'debut': datetime.datetime(2026, 10, 20, 10, 59, 38, 736639, tzinfo=datetime.timezone.utc), 'fin': datetime.datetime(2026, 10, 20, 10, 59, 45, 274983, tzinfo=datetime.timezone.utc), 'created_at': datetime.datetime(2026, 10, 20, 10, 59, 33, 958367, tzinfo=datetime.timezone.utc)}
+  {'id': 232, 'version_id': 24821, 'type': 'OCR', 'statut': 'OK', 'tentatives': 1, 'erreur': '', 'debut': datetime.datetime(2026, 10, 20, 10, 59, 37, 398247, tzinfo=datetime.timezone.utc), 'fin': datetime.datetime(2026, 10, 20, 10, 59, 38, 726158, tzinfo=datetime.timezone.utc), 'created_at': datetime.datetime(2026, 10, 20, 10, 59, 33, 949813, tzinfo=datetime.timezone.utc)}
+  {'id': 231, 'version_id': 24820, 'type': 'OCR', 'statut': 'OK', 'tentatives': 1, 'erreur': '', 'debut': datetime.datetime(2026, 10, 20, 10, 59, 36, 77145, tzinfo=datetime.timezone.utc), 'fin': datetime.datetime(2026, 10, 20, 10, 59, 37, 385744, tzinfo=datetime.timezone.utc), 'created_at': datetime.datetime(2026, 10, 20, 10, 59, 33, 942380, tzinfo=datetime.timezone.utc)}
+  {'id': 230, 'version_id': 24819, 'type': 'OCR', 'statut': 'OK', 'tentatives': 1, 'erreur': '', 'debut': datetime.datetime(2026, 10, 20, 10, 59, 33, 964953, tzinfo=datetime.timezone.utc), 'fin': datetime.datetime(2026, 10, 20, 10, 59, 36, 69471, tzinfo=datetime.timezone.utc), 'created_at': datetime.datetime(2026, 10, 20, 10, 59, 33, 929285, tzinfo=datetime.timezone.utc)}
+  {'id': 229, 'version_id': 24822, 'type': 'INDEX', 'statut': 'OK', 'tentatives': 1, 'erreur': '', 'debut': datetime.datetime(2026, 10, 20, 10, 59, 33, 949813, tzinfo=datetime.timezone.utc), 'fin': datetime.datetime(2026, 10, 20, 10, 59, 33, 960598, tzinfo=datetime.timezone.utc), 'created_at': datetime.datetime(2026, 10, 20, 10, 59, 29, 970261, tzinfo=datetime.timezone.utc)}
+  {'id': 228, 'version_id': 24821, 'type': 'INDEX', 'statut': 'OK', 'tentatives': 1, 'erreur': '', 'debut': datetime.datetime(2026, 10, 20, 10, 59, 33, 944955, tzinfo=datetime.timezone.utc), 'fin': datetime.datetime(2026, 10, 20, 10, 59, 33, 949813, tzinfo=datetime.timezone.utc), 'created_at': datetime.datetime(2026, 10, 20, 10, 59, 29, 712326, tzinfo=datetime.timezone.utc)}
+  {'id': 227, 'version_id': 24820, 'type': 'INDEX', 'statut': 'OK', 'tentatives': 1, 'erreur': '', 'debut': datetime.datetime(2026, 10, 20, 10, 59, 33, 932363, tzinfo=datetime.timezone.utc), 'fin': datetime.datetime(2026, 10, 20, 10, 59, 33, 943188, tzinfo=datetime.timezone.utc), 'created_at': datetime.datetime(2026, 10, 20, 10, 59, 29, 640667, tzinfo=datetime.timezone.utc)}
+  {'id': 226, 'version_id': 24819, 'type': 'INDEX', 'statut': 'OK', 'tentatives': 1, 'erreur': '', 'debut': datetime.datetime(2026, 10, 20, 10, 59, 33, 916557, tzinfo=datetime.timezone.utc), 'fin': datetime.datetime(2026, 10, 20, 10, 59, 33, 929285, tzinfo=datetime.timezone.utc), 'created_at': datetime.datetime(2026, 10, 20, 10, 59, 29, 558088, tzinfo=datetime.timezone.utc)}

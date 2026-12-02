@@ -1,0 +1,19 @@
+# Dependances d'execution de JDoc APMF.
+# Les versions exactes validees (environnement propre + tests) sont dans requirements.lock.txt,
+# genere par outils\tester_installation.ps1.
+Django>=5.2,<5.3
+djangorestframework>=3.15,<4
+psycopg[binary]>=3.2,<4
+django-environ>=0.11
+pyotp>=2.9,<3
+
+cryptography>=43
+
+segno>=1.6,<2
+
+# Indexation et OCR : extraction du texte des PDF (pypdf), rendu des pages (pypdfium2, pillow).
+# Tesseract est un programme externe : voir JDOC_TESSERACT dans le .env.
+pypdf>=6,<7
+pypdfium2>=5,<6
+pillow>=13,<14
+google-genai

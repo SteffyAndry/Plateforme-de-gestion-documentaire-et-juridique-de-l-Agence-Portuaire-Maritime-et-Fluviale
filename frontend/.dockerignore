@@ -1,0 +1,28 @@
+# Dependances locales
+node_modules/
+**/node_modules/
+
+# Compilation
+dist/
+build/
+.vite/
+
+# Fichiers d'environnement locaux
+.env
+.env.*
+!.env.example
+
+# Sauvegardes
+*.bak
+*.bak_*
+*.bak-*
+
+# IDE et Git
+.vscode/
+.idea/
+.git/
+
+# Fichiers temporaires
+*.tmp
+*.swp
+npm-debug.log*

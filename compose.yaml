@@ -1,0 +1,261 @@
+name: jdoc-apmf
+
+x-backend-build: &backend-build
+  context: ./backend
+  dockerfile: Dockerfile
+
+x-django-environment: &django-environment
+  DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:?DJANGO_SECRET_KEY absent}"
+  DJANGO_DEBUG: "${DJANGO_DEBUG:-False}"
+  DJANGO_HTTPS: "${DJANGO_HTTPS:-False}"
+  DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}"
+  DJANGO_CSRF_TRUSTED_ORIGINS: "${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}"
+
+  JDOC_MFA_OBLIGATOIRE: "False"
+  JDOC_MFA_CLE: ""
+
+  JDOC_EMAIL_BACKEND: "${JDOC_EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}"
+  JDOC_EMAIL_EXPEDITEUR: "${JDOC_EMAIL_EXPEDITEUR:-jdoc@apmf.local}"
+  JDOC_EMAIL_HOST: "${JDOC_EMAIL_HOST:-localhost}"
+  JDOC_EMAIL_PASSWORD: "${JDOC_EMAIL_PASSWORD:-}"
+  JDOC_EMAIL_PORT: "${JDOC_EMAIL_PORT:-25}"
+  JDOC_EMAIL_TLS: "${JDOC_EMAIL_TLS:-False}"
+  JDOC_EMAIL_USER: "${JDOC_EMAIL_USER:-}"
+  JDOC_NOTIFICATIONS_EMAIL: "${JDOC_NOTIFICATIONS_EMAIL:-False}"
+
+  JDOC_OCR_LANGUES: "${JDOC_OCR_LANGUES:-fra}"
+  JDOC_TESSERACT: "tesseract"
+  JDOC_TESSDATA_DIR: "/usr/share/tesseract-ocr/5/tessdata"
+
+  JDOC_RECHERCHE_PLAFOND_PERTINENCE: "${JDOC_RECHERCHE_PLAFOND_PERTINENCE:-300}"
+  JDOC_SITE_URL: "${JDOC_SITE_URL:-http://localhost:8080}"
+  JDOC_STOCKAGE_ROOT: "/app/stockage"
+  JDOC_LOG_DIR: "/app/logs"
+
+services:
+
+  db:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    image: jdoc-apmf-db:local
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:?POSTGRES_USER absent}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD absent}"
+      POSTGRES_DB: "${POSTGRES_DB:-postgres}"
+      DB_OWNER_PASSWORD: "${DB_OWNER_PASSWORD:?DB_OWNER_PASSWORD absent}"
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD absent}"
+    volumes:
+      - jdoc_pgdata:/var/lib/postgresql/data
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  storage-init:
+    build: *backend-build
+    image: jdoc-apmf-backend:local
+    user: "0:0"
+    network_mode: none
+    volumes:
+      - ./stockage:/source:ro
+      - jdoc_stockage:/destination
+    entrypoint:
+      - python
+      - -c
+      - |
+        import os
+        import shutil
+        from pathlib import Path
+
+        SOURCE = Path("/source")
+        DESTINATION = Path("/destination")
+
+        TARGET_UID = 10001
+        TARGET_GID = 999
+
+        if not SOURCE.is_dir():
+            raise RuntimeError("Le dossier source est introuvable.")
+
+        source_count = sum(1 for p in SOURCE.rglob("*") if p.is_file())
+
+        if not any(DESTINATION.iterdir()):
+            print("[JDOC] Copie des documents GED...")
+            shutil.copytree(
+                SOURCE,
+                DESTINATION,
+                dirs_exist_ok=True,
+                copy_function=shutil.copy2,
+            )
+        else:
+            print("[JDOC] Volume deja rempli : aucune nouvelle copie.")
+
+        destination_count = sum(
+            1 for p in DESTINATION.rglob("*") if p.is_file()
+        )
+
+        if destination_count != source_count:
+            raise RuntimeError(
+                f"Nombre de fichiers incorrect : source={source_count}, "
+                f"destination={destination_count}"
+            )
+
+        print("[JDOC] Attribution des proprietaires UID 10001 / GID 999...")
+
+        for root, directories, files in os.walk(
+            DESTINATION,
+            topdown=True,
+            followlinks=False,
+        ):
+            for name in directories + files:
+                path = Path(root) / name
+                os.chown(path, TARGET_UID, TARGET_GID, follow_symlinks=False)
+
+            os.chown(root, TARGET_UID, TARGET_GID)
+
+        total_bytes = sum(p.stat().st_size for p in DESTINATION.rglob("*") if p.is_file())
+
+        print("Nombre de fichiers :", destination_count)
+        print("Taille totale en octets :", total_bytes)
+        print("Proprietaire cible :", TARGET_UID, TARGET_GID)
+        print("[JDOC] Initialisation du stockage terminee.")
+    restart: "no"
+
+  migrate:
+    build: *backend-build
+    image: jdoc-apmf-backend:local
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    environment:
+      <<: *django-environment
+      DB_NAME: "${DB_NAME:-jdoc}"
+      DB_HOST: "db"
+      DB_PORT: "5432"
+      DB_USER: "${DB_OWNER_USER:?DB_OWNER_USER absent}"
+      DB_PASSWORD: "${DB_OWNER_PASSWORD:?DB_OWNER_PASSWORD absent}"
+    volumes:
+      - jdoc_logs:/app/logs
+    networks:
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build: *backend-build
+    image: jdoc-apmf-backend:local
+    environment:
+      <<: *django-environment
+      DB_NAME: "${DB_NAME:-jdoc}"
+      DB_HOST: "db"
+      DB_PORT: "5432"
+      DB_USER: "${DB_USER:-jdoc_app}"
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD absent}"
+    volumes:
+      - jdoc_stockage:/app/stockage
+      - jdoc_logs:/app/logs
+    expose:
+      - "8000"
+    networks:
+      - edge
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; s=socket.create_connection(('127.0.0.1', 8000), 3); s.close()"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  indexation:
+    build: *backend-build
+    image: jdoc-apmf-backend:local
+    command: ["python", "manage.py", "traiter_fichiers", "--boucle", "--limite", "20", "--pause", "5"]
+    environment:
+      <<: *django-environment
+      DB_NAME: "${DB_NAME:-jdoc}"
+      DB_HOST: "db"
+      DB_PORT: "5432"
+      DB_USER: "${DB_USER:-jdoc_app}"
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD absent}"
+    volumes:
+      - jdoc_stockage:/app/stockage
+      - jdoc_logs:/app/logs
+    networks:
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+    init: true
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  ocr:
+    build: *backend-build
+    image: jdoc-apmf-backend:local
+    command: ["python", "manage.py", "traiter_ocr", "--boucle", "--limite", "5", "--pause", "10"]
+    environment:
+      <<: *django-environment
+      DB_NAME: "${DB_NAME:-jdoc}"
+      DB_HOST: "db"
+      DB_PORT: "5432"
+      DB_USER: "${DB_USER:-jdoc_app}"
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD absent}"
+    volumes:
+      - jdoc_stockage:/app/stockage
+      - jdoc_logs:/app/logs
+    networks:
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+    init: true
+    stop_grace_period: 30s
+    restart: unless-stopped
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: jdoc-apmf-frontend:local
+    ports:
+      - "8080:80"
+    networks:
+      - edge
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  jdoc_pgdata:
+  jdoc_stockage:
+  jdoc_logs:
+
+networks:
+  edge:
+  data:
+    internal: true

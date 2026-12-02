@@ -1,0 +1,4 @@
+# Outils de developpement et de mesure (ne pas installer en production).
+-r requirements.txt
+pip-audit>=2.9
+waitress>=3,<4

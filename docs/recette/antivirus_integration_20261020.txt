@@ -1,0 +1,12 @@
+0. Lecture du reglage
+  Valeur lue depuis l'environnement : ['C:/dev/jdoc-apmf/backend/.venv/Scripts/python.exe', 'C:/dev/jdoc-apmf/outils/tester_antivirus.py', '--analyseur']
+  Une valeur vide donne [] : aucune analyse, comportement attendu.
+
+1. Fichier sain, analyseur configure par l'environnement
+  REUSSI fichier sain -> accepte ; fichiers sur disque : 209 -> 210 (attendu 210)
+2. Fichier marque infecte
+  REUSSI fichier infecte -> FichierRefuse : Fichier infecté ou suspect : dépôt refusé. ; fichiers sur disque : 210 -> 210 (attendu 210)
+3. Analyseur introuvable (refus par precaution)
+  REUSSI analyseur introuvable -> FichierRefuse : Analyse antivirus indisponible : fichier refusé par précaution. ; fichiers sur disque : 210 -> 210 (attendu 210)
+
+Resultat : 3/3

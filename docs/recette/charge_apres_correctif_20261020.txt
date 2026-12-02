@@ -1,0 +1,46 @@
+Controle recherche avancee : statut HTTP 200, resultats publics : 2067
+Scénario                       Util.    Req.   Req/s    Méd.     p95     p99     Max  Err.  Obj.  Verdict
+Accueil : catégories               1     461    30.7   0.032   0.044   0.058    0.08     0     2  OK
+Accueil : catégories              10    2347   155.9   0.064   0.081   0.093   0.113     0     2  OK
+Accueil : catégories              30    2376   156.5   0.185   0.228   0.242   0.265     0     2  OK
+Accueil : récents                  1     226    15.0   0.064    0.08   0.187   0.365     0     2  OK
+Accueil : récents                 10    1015    67.0   0.147   0.192   0.217   0.249     0     2  OK
+Accueil : récents                 30    1031    66.6    0.44   0.539   0.576   0.656     0     2  OK
+Recherche publique simple          1      86     5.7   0.198   0.257   0.295   0.295     0     3  OK
+Recherche publique simple         10     312    20.2   0.546   0.742   0.803   0.928     0     3  OK
+Recherche publique simple         30     326    19.8   1.538   1.796   1.918   1.966     0     3  OK
+Recherche publique, page 5         1      58     3.9   0.257   0.284   0.291   0.291     0     3  OK
+Recherche publique, page 5        10     199    12.8   0.697   1.099   1.215   1.254     0     3  OK
+Recherche publique, page 5        30     216    12.3   2.367   2.888   2.952   2.999     0     3  OK
+Fiche publique                     1     392    26.1   0.033    0.06   0.099   0.111     0     3  OK
+Fiche publique                    10     958    63.5   0.155   0.204   0.234   0.261     0     3  OK
+Fiche publique                    30     981    63.5   0.463   0.539   0.585   0.754     0     3  OK
+Recherche publique avancée         1      59     3.9   0.255   0.267   0.327   0.327     0     5  OK
+Recherche publique avancée        10     194    12.3   0.722   1.138    1.24    1.26     0     5  OK
+Recherche publique avancée        30     207    12.4   2.437   2.876   2.929   2.944     0     5  OK
+Tableau de bord                    1      94     6.2   0.146   0.243   0.406   0.406     0     3  OK
+Tableau de bord                   10     438    28.8   0.326   0.454   0.485   0.507     0     3  OK
+Tableau de bord                   30     434    26.9   1.067    1.33   1.366   1.378     0     3  OK
+Qualité du corpus                  1      70     4.7   0.202   0.277    0.32    0.32     0     3  OK
+Qualité du corpus                 10     306    20.0    0.48   0.661   0.708   0.734     0     3  OK
+Qualité du corpus                 30     318    19.4    1.53   1.854   1.923   2.023     0     3  OK
+Liste des documents                1     191    12.7   0.079   0.104   0.125   0.126     0     2  OK
+Liste des documents               10     752    49.7   0.194    0.26   0.344   0.512     0     2  OK
+Liste des documents               30     756    48.4   0.599   0.734   0.783   0.799     0     2  OK
+Recherche interne simple           1      80     5.3   0.165   0.381    0.42    0.42     0     3  OK
+Recherche interne simple          10     287    18.7   0.444   1.041   1.285   1.437     0     3  OK
+Recherche interne simple          30     333    20.1   1.379   1.995   2.281   2.417     0     3  OK
+Fiche documentaire                 1     341    22.7   0.041   0.075   0.079   0.094     0     3  OK
+Fiche documentaire                10    1291    85.8   0.113   0.165   0.202   0.248     0     3  OK
+Fiche documentaire                30    1326    86.6   0.342   0.423   0.447   0.497     0     3  OK
+Documents à traiter                1     212    14.1   0.064   0.131   0.236   0.301     0     3  OK
+Documents à traiter               10     777    51.4   0.191   0.249   0.285   0.305     0     3  OK
+Documents à traiter               30     794    51.1   0.577   0.671   0.715   0.755     0     3  OK
+Textes juridiques                  1     564    37.5   0.023   0.048   0.049   0.055     0     3  OK
+Textes juridiques                 10    3053   203.3   0.049    0.07    0.08   0.144     0     3  OK
+Textes juridiques                 30    2940   194.4   0.155   0.179   0.189   0.207     0     3  OK
+Recherche interne avancée          1      67     4.4   0.219   0.268   0.312   0.312     0     5  OK
+Recherche interne avancée         10     240    15.5   0.622   0.766     0.8   0.993     0     5  OK
+Recherche interne avancée         30     255    15.5    1.89   2.259   2.306    2.33     0     5  OK
+
+42/42 mesures dans l'objectif du CDC.
