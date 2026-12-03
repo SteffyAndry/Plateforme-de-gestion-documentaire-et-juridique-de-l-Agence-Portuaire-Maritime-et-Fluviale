@@ -179,6 +179,7 @@ def verifier_eligibilite(
         )
 
     chemins = {}
+    fichiers_absents = []
 
     for version in versions:
         chemin_stocke = version.fichier_chemin or ""
@@ -208,17 +209,6 @@ def verifier_eligibilite(
                 f"Chemin de stockage refuse pour la version {version.numero}."
             ) from erreur
 
-        if not chemin_absolu.is_file():
-            raise SuppressionDefinitiveRefusee(
-                f"Le fichier de la version {version.numero} est absent."
-            )
-
-        if not fichiers.empreinte_conforme(relatif, empreinte):
-            raise SuppressionDefinitiveRefusee(
-                f"Le SHA-256 du fichier de la version {version.numero} "
-                "ne correspond pas."
-            )
-
         precedente = chemins.get(relatif)
 
         if precedente is not None and precedente != empreinte:
@@ -226,7 +216,30 @@ def verifier_eligibilite(
                 "Un meme chemin de stockage possede plusieurs empreintes SHA-256."
             )
 
+        # Garder tous les chemins dans la photographie comparée au moteur SQL.
         chemins[relatif] = empreinte
+
+        if not chemin_absolu.exists():
+            fichiers_absents.append({
+                "numero_version": version.numero,
+                "chemin": relatif,
+                "sha256_enregistree": empreinte,
+                "etat": "ABSENT_NON_VERIFIABLE",
+            })
+            continue
+
+        if not chemin_absolu.is_file():
+            raise SuppressionDefinitiveRefusee(
+                f"Le chemin de la version {version.numero} "
+                "n'est pas un fichier ordinaire."
+            )
+
+        # Un fichier présent doit toujours correspondre à son SHA-256.
+        if not fichiers.empreinte_conforme(relatif, empreinte):
+            raise SuppressionDefinitiveRefusee(
+                f"Le SHA-256 du fichier de la version {version.numero} "
+                "ne correspond pas."
+            )
 
     # Un fichier utilise par un autre document ne peut jamais etre purge.
     if chemins:
@@ -267,6 +280,7 @@ def verifier_eligibilite(
 
     if inclure_fichiers:
         resultat["_fichiers_sha256"] = dict(chemins)
+        resultat["_fichiers_absents"] = list(fichiers_absents)
 
     if inclure_relations:
         resultat["_relations_juridiques"] = relations_auditees
@@ -398,6 +412,7 @@ def diagnostiquer_eligibilite(document, acteur):
 
     chemins = {}
     erreurs_fichiers = []
+    fichiers_absents = []
 
     if not versions:
         erreurs_fichiers.append(
@@ -431,9 +446,30 @@ def diagnostiquer_eligibilite(document, acteur):
         try:
             chemin_absolu = fichiers.chemin_absolu(relatif)
 
+            precedente = chemins.get(relatif)
+            if precedente is not None and precedente != empreinte:
+                erreurs_fichiers.append(
+                    "Un meme chemin possede plusieurs empreintes SHA-256."
+                )
+                continue
+
+            # Le chemin et son empreinte restent suivis même si le fichier
+            # physique a déjà disparu : le moteur SQL doit les archiver.
+            chemins[relatif] = empreinte
+
+            if not chemin_absolu.exists():
+                fichiers_absents.append({
+                    "numero_version": version.numero,
+                    "chemin": relatif,
+                    "sha256_enregistree": empreinte,
+                    "etat": "ABSENT_NON_VERIFIABLE",
+                })
+                continue
+
             if not chemin_absolu.is_file():
                 erreurs_fichiers.append(
-                    f"Le fichier de la version {version.numero} est absent."
+                    f"Le chemin de la version {version.numero} "
+                    "n'est pas un fichier ordinaire."
                 )
                 continue
 
@@ -450,16 +486,6 @@ def diagnostiquer_eligibilite(document, acteur):
             )
             continue
 
-        precedente = chemins.get(relatif)
-
-        if precedente is not None and precedente != empreinte:
-            erreurs_fichiers.append(
-                "Un meme chemin possede plusieurs empreintes SHA-256."
-            )
-            continue
-
-        chemins[relatif] = empreinte
-
     ajouter(
         "fichiers",
         "Fichiers et empreintes SHA-256",
@@ -468,8 +494,17 @@ def diagnostiquer_eligibilite(document, acteur):
             " ".join(erreurs_fichiers)
             if erreurs_fichiers
             else (
-                f"{len(versions)} version(s) verifiee(s) : "
-                "fichiers presents et empreintes conformes."
+                (
+                    f"{len(chemins)} fichier(s) reference(s) ; "
+                    f"{len(fichiers_absents)} version(s) avec fichier physique absent. "
+                    "Leur SHA-256 enregistree est conservee mais ne peut pas etre "
+                    "verifiee physiquement. Ces chemins restent admissibles a la purge."
+                )
+                if fichiers_absents
+                else (
+                    f"{len(chemins)} fichier(s) present(s) "
+                    "et empreintes SHA-256 conformes."
+                )
             )
         ),
     )

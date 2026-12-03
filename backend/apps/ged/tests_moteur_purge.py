@@ -52,6 +52,63 @@ class MoteurPurgeIntegrationTests(BaseCircuit):
 
         return Document.objects.get(pk=document.pk)
 
+    def test_purge_complete_accepte_un_fichier_deja_absent(self):
+        from django.core.management import call_command
+
+        document = self.creer_document_eligible(avec_publication=True)
+        public_id = document.public_id
+
+        version = Version.objects.get(document=document)
+        chemin = fichiers.chemin_absolu(version.fichier_chemin)
+
+        self.assertTrue(chemin.is_file())
+        chemin.unlink()
+
+        resultat = purge.supprimer_definitivement(
+            document.pk,
+            self.responsable,
+            "Suppression de test avec fichier physique deja absent.",
+        )
+
+        self.assertEqual(resultat["nombre_versions"], 1)
+        self.assertEqual(resultat["nombre_fichiers_en_attente"], 1)
+        self.assertFalse(Document.objects.filter(pk=document.pk).exists())
+        self.assertFalse(Version.objects.filter(pk=version.pk).exists())
+        self.assertFalse(chemin.exists())
+
+        entree = FichierPurgeEnAttente.objects.get(
+            document_public_id=public_id,
+            chemin=version.fichier_chemin,
+        )
+        self.assertEqual(entree.sha256, version.sha256)
+
+        evenement = AuditLog.objects.get(
+            action=AuditLog.Action.SUPPRESSION_DEFINITIVE,
+            objet_type="ged.document",
+            objet_id=str(public_id),
+        )
+
+        self.assertEqual(
+            evenement.ancienne_valeur["nombre_fichiers_absents"],
+            1,
+        )
+        self.assertEqual(
+            evenement.ancienne_valeur["fichiers_absents"][0]["sha256_enregistree"],
+            version.sha256,
+        )
+        self.assertEqual(
+            evenement.ancienne_valeur["fichiers_absents"][0]["etat"],
+            "ABSENT_NON_VERIFIABLE",
+        )
+
+        # Le nettoyeur doit finaliser la tâche même si le fichier est déjà absent.
+        call_command("nettoyer_fichiers_purge", limite=10, verbosity=0)
+
+        self.assertFalse(
+            FichierPurgeEnAttente.objects.filter(pk=entree.pk).exists()
+        )
+        self.assertFalse(chemin.exists())
+
     def test_purge_complete_conserve_les_archives_et_le_fichier(self):
         document = self.creer_document_eligible(avec_publication=True)
         public_id = document.public_id

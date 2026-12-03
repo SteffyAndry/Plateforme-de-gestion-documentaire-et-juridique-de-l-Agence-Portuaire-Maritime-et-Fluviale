@@ -63,7 +63,12 @@ services:
     user: "0:0"
     network_mode: none
     volumes:
-      - ./stockage:/source:ro
+      - type: bind
+        source: ${JDOC_STOCKAGE_SOURCE:-./stockage}
+        target: /source
+        read_only: true
+        bind:
+          create_host_path: false
       - jdoc_stockage:/destination
     entrypoint:
       - python
@@ -136,9 +141,16 @@ services:
       DB_HOST: "db"
       DB_PORT: "5432"
       DB_USER: "${DB_OWNER_USER:?DB_OWNER_USER absent}"
+      JDOC_PURGE_HMAC_KEY_FILE: /run/secrets/jdoc_purge_hmac.key
       DB_PASSWORD: "${DB_OWNER_PASSWORD:?DB_OWNER_PASSWORD absent}"
     volumes:
       - jdoc_logs:/app/logs
+      - type: bind
+        source: ${JDOC_PURGE_HMAC_KEY_HOST:?JDOC_PURGE_HMAC_KEY_HOST absent}
+        target: /run/secrets/jdoc_purge_hmac.key
+        read_only: true
+        bind:
+          create_host_path: false
     networks:
       - data
     depends_on:
@@ -155,10 +167,17 @@ services:
       DB_HOST: "db"
       DB_PORT: "5432"
       DB_USER: "${DB_USER:-jdoc_app}"
+      JDOC_PURGE_HMAC_KEY_FILE: /run/secrets/jdoc_purge_hmac.key
       DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD absent}"
     volumes:
       - jdoc_stockage:/app/stockage
       - jdoc_logs:/app/logs
+      - type: bind
+        source: ${JDOC_PURGE_HMAC_KEY_HOST:?JDOC_PURGE_HMAC_KEY_HOST absent}
+        target: /run/secrets/jdoc_purge_hmac.key
+        read_only: true
+        bind:
+          create_host_path: false
     expose:
       - "8000"
     networks:

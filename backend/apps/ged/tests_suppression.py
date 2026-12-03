@@ -364,7 +364,7 @@ class SuppressionEligibiliteTests(BaseCircuit):
         )
         self.assertTrue(RelationJuridique.objects.filter(pk=relation.pk).exists())
 
-    def test_fichier_absent_refuse(self):
+    def test_fichier_absent_est_accepte_et_signale(self):
         document = self.creer_document_juridique()
         document = self.rendre_eligible(document)
 
@@ -372,7 +372,56 @@ class SuppressionEligibiliteTests(BaseCircuit):
         chemin = fichiers.chemin_absolu(version.fichier_chemin)
         chemin.unlink()
 
-        self.verifier_refus(document)
+        resultat = suppression.verifier_eligibilite(
+            document,
+            self.responsable,
+            "Fichier physique deja absent.",
+            inclure_fichiers=True,
+        )
+
+        self.assertEqual(resultat["nombre_versions"], 1)
+        self.assertEqual(resultat["nombre_fichiers"], 1)
+        self.assertEqual(
+            resultat["_fichiers_sha256"],
+            {version.fichier_chemin: version.sha256},
+        )
+        self.assertEqual(
+            resultat["_fichiers_absents"],
+            [{
+                "numero_version": version.numero,
+                "chemin": version.fichier_chemin,
+                "sha256_enregistree": version.sha256,
+                "etat": "ABSENT_NON_VERIFIABLE",
+            }],
+        )
+
+        # Le diagnostic ne supprime encore aucune donnée.
+        self.assertTrue(Document.objects.filter(pk=document.pk).exists())
+        self.assertTrue(Version.objects.filter(pk=version.pk).exists())
+        self.assertFalse(chemin.exists())
+        self.assertFalse(FichierPurgeEnAttente.objects.exists())
+
+    def test_diagnostic_signale_fichier_absent_sans_bloquer(self):
+        document = self.creer_document_juridique()
+        document = self.rendre_eligible(document)
+
+        version = Version.objects.get(document=document)
+        fichiers.chemin_absolu(version.fichier_chemin).unlink()
+
+        resultat = suppression.diagnostiquer_eligibilite(
+            document,
+            self.responsable,
+        )
+
+        controle = next(
+            item for item in resultat["checks"]
+            if item["code"] == "fichiers"
+        )
+
+        self.assertTrue(controle["ok"])
+        self.assertTrue(resultat["eligible"])
+        self.assertIn("absent", controle["detail"].lower())
+        self.assertIn("ne peut pas etre verifiee", controle["detail"].lower())
 
     def test_fichier_modifie_refuse(self):
         document = self.creer_document_juridique()

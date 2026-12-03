@@ -90,6 +90,7 @@ def supprimer_definitivement(
         )
 
         fichiers_verifies = eligibilite.pop("_fichiers_sha256")
+        fichiers_absents = eligibilite.pop("_fichiers_absents", [])
         relations_auditees = eligibilite.pop("_relations_juridiques")
 
         # La notification doit être créée avant la suppression de la fiche.
@@ -190,6 +191,8 @@ def supprimer_definitivement(
             "conservation_jusqua": eligibilite["conservation_jusqua"],
             "nombre_versions": eligibilite["nombre_versions"],
             "nombre_fichiers": eligibilite["nombre_fichiers"],
+            "nombre_fichiers_absents": len({item["chemin"] for item in fichiers_absents}),
+            "fichiers_absents": fichiers_absents,
             "taille_totale_octets": eligibilite["taille_totale_octets"],
             "nombre_relations_juridiques": len(relations_auditees),
             "relations_juridiques": relations_auditees,

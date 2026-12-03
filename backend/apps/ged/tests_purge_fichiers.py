@@ -30,9 +30,14 @@ class SuppressionFichierApresPurgeTests(TestCase):
         self.override.disable()
         self.temporaire.cleanup()
 
-    def creer_entree(self, chemin=None, sha256=None):
+    def creer_entree(
+        self,
+        chemin=None,
+        sha256=None,
+        document_public_id="11111111-1111-4111-8111-111111111111",
+    ):
         return FichierPurgeEnAttente.objects.create(
-            document_public_id="11111111-1111-4111-8111-111111111111",
+            document_public_id=document_public_id,
             chemin=chemin or self.rel,
             sha256=sha256 or self.sha256,
         )
@@ -73,6 +78,36 @@ class SuppressionFichierApresPurgeTests(TestCase):
 
         self.assertFalse(self.chemin.exists())
         self.assertEqual(FichierPurgeEnAttente.objects.count(), 0)
+
+    def test_la_commande_ne_nettoie_que_le_document_demande(self):
+        cible = self.creer_entree()
+
+        autre_rel = "2026/11/autre-purge.pdf"
+        autre_chemin = self.repertoire / autre_rel
+        autre_chemin.parent.mkdir(parents=True, exist_ok=True)
+        autre_chemin.write_bytes(self.contenu)
+
+        autre = self.creer_entree(
+            chemin=autre_rel,
+            document_public_id="22222222-2222-4222-8222-222222222222",
+        )
+
+        call_command(
+            "nettoyer_fichiers_purge",
+            document_public_id="11111111-1111-4111-8111-111111111111",
+            verbosity=0,
+        )
+
+        self.assertFalse(self.chemin.exists())
+        self.assertFalse(
+            FichierPurgeEnAttente.objects.filter(pk=cible.pk).exists()
+        )
+
+        self.assertTrue(autre_chemin.exists())
+        self.assertTrue(
+            FichierPurgeEnAttente.objects.filter(pk=autre.pk).exists()
+        )
+        self.assertEqual(FichierPurgeEnAttente.objects.count(), 1)
 
     def test_la_commande_conserve_la_tache_si_empreinte_incorrecte(self):
         entree = self.creer_entree(sha256="0" * 64)

@@ -1,3 +1,5 @@
+import uuid
+
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -16,6 +18,11 @@ class Command(BaseCommand):
             default=100,
             help="Nombre maximal de fichiers traites.",
         )
+        parser.add_argument(
+            "--document-public-id",
+            default=None,
+            help="Ne traite que les entrees associees a cet identifiant public.",
+        )
 
     def handle(self, *args, **options):
         limite = options["limite"]
@@ -25,8 +32,23 @@ class Command(BaseCommand):
                 "La limite doit etre comprise entre 1 et 1000."
             )
 
+        document_public_id = options["document_public_id"]
+        requete = FichierPurgeEnAttente.objects.all()
+
+        if document_public_id is not None:
+            try:
+                document_public_id = uuid.UUID(str(document_public_id))
+            except (ValueError, TypeError, AttributeError) as erreur:
+                raise CommandError(
+                    "L'identifiant public doit etre un UUID valide."
+                ) from erreur
+
+            requete = requete.filter(
+                document_public_id=document_public_id
+            )
+
         identifiants = list(
-            FichierPurgeEnAttente.objects
+            requete
             .order_by("cree_le", "id")
             .values_list("pk", flat=True)[:limite]
         )
